@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hello Clud!</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --clud-purple: #7c3aed;
+      --clud-pink:   #ec4899;
+      --clud-cyan:   #06b6d4;
+      --clud-yellow: #fbbf24;
+    }
+
+    body {
+      min-height: 100vh;
+      background: #0f0f1a;
+      color: #fff;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* ── floating bubbles ── */
+    #bubble-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .bubble {
+      position: absolute;
+      bottom: -60px;
+      border-radius: 50%;
+      opacity: 0;
+      animation: rise linear forwards;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      color: #fff;
+      text-shadow: 0 1px 4px rgba(0,0,0,.5);
+      user-select: none;
+    }
+
+    @keyframes rise {
+      0%   { transform: translateX(0) scale(0.6); opacity: 0; }
+      10%  { opacity: 1; }
+      50%  { transform: translateX(var(--drift)) scale(1); opacity: .85; }
+      90%  { opacity: .4; }
+      100% { transform: translateX(calc(var(--drift) * 1.4)) translateY(-110vh) scale(1.1); opacity: 0; }
+    }
+
+    /* ── hero ── */
+    #hero {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding: 4rem 2rem 2rem;
+    }
+
+    #main-title {
+      font-size: clamp(3rem, 10vw, 8rem);
+      font-weight: 900;
+      background: linear-gradient(135deg, var(--clud-purple), var(--clud-pink), var(--clud-cyan));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1.1;
+      cursor: pointer;
+      transition: transform .15s;
+    }
+
+    #main-title:hover { transform: scale(1.04); }
+    #main-title:active { transform: scale(.97); }
+
+    #subtitle {
+      margin-top: .75rem;
+      font-size: 1.1rem;
+      color: #a78bfa;
+      letter-spacing: .05em;
+    }
+
+    /* ── message display ── */
+    #message-box {
+      position: relative;
+      z-index: 1;
+      margin: 2rem auto;
+      padding: 1.5rem 2.5rem;
+      border-radius: 1.5rem;
+      background: rgba(124,58,237,.15);
+      border: 2px solid var(--clud-purple);
+      backdrop-filter: blur(8px);
+      font-size: clamp(1.4rem, 4vw, 2.2rem);
+      font-weight: 700;
+      min-width: min(90vw, 480px);
+      text-align: center;
+      min-height: 4rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: border-color .3s;
+    }
+
+    #message-text {
+      transition: opacity .2s, transform .2s;
+    }
+
+    #message-text.fade {
+      opacity: 0;
+      transform: translateY(-8px);
+    }
+
+    /* ── controls ── */
+    #controls {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      justify-content: center;
+      padding: 0 1rem 2rem;
+    }
+
+    button {
+      padding: .75rem 1.75rem;
+      border-radius: 9999px;
+      border: none;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform .12s, box-shadow .12s;
+    }
+
+    button:hover  { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,.4); }
+    button:active { transform: translateY(0);    box-shadow: none; }
+
+    #btn-hello  { background: linear-gradient(135deg, var(--clud-purple), var(--clud-pink)); color: #fff; }
+    #btn-shower { background: linear-gradient(135deg, var(--clud-cyan), var(--clud-purple)); color: #fff; }
+    #btn-party  { background: linear-gradient(135deg, var(--clud-yellow), var(--clud-pink)); color: #111; }
+    #btn-reset  { background: rgba(255,255,255,.08); color: #ccc; border: 1px solid rgba(255,255,255,.15); }
+
+    /* ── counter ── */
+    #counter-wrap {
+      position: relative;
+      z-index: 1;
+      margin: .5rem auto 2rem;
+      font-size: .95rem;
+      color: #6d6d9a;
+    }
+
+    #count {
+      font-weight: 800;
+      color: var(--clud-pink);
+      font-size: 1.2rem;
+    }
+
+    /* ── ticker tape ── */
+    #ticker-wrap {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 10;
+      background: rgba(124,58,237,.25);
+      border-top: 1px solid var(--clud-purple);
+      backdrop-filter: blur(6px);
+      overflow: hidden;
+      height: 2.4rem;
+    }
+
+    #ticker {
+      display: flex;
+      align-items: center;
+      height: 100%;
+      white-space: nowrap;
+      animation: ticker-scroll 18s linear infinite;
+      font-weight: 700;
+      color: var(--clud-cyan);
+      gap: 3rem;
+      padding-left: 100%;
+    }
+
+    @keyframes ticker-scroll {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-100%); }
+    }
+
+    /* ── floating text burst ── */
+    .burst {
+      position: fixed;
+      pointer-events: none;
+      z-index: 50;
+      font-weight: 900;
+      font-size: 1.4rem;
+      animation: burst-out .9s ease-out forwards;
+      text-shadow: 0 0 12px currentColor;
+    }
+
+    @keyframes burst-out {
+      0%   { opacity: 1; transform: translate(-50%, -50%) scale(.5); }
+      40%  { opacity: 1; transform: translate(-50%, calc(-50% - 40px)) scale(1.1); }
+      100% { opacity: 0; transform: translate(-50%, calc(-50% - 120px)) scale(.8); }
+    }
+
+    /* ── party mode ── */
+    body.party {
+      animation: bg-flash .3s linear infinite;
+    }
+
+    @keyframes bg-flash {
+      0%   { background-color: #0f0f1a; }
+      25%  { background-color: #1a0f2e; }
+      50%  { background-color: #0f1a1a; }
+      75%  { background-color: #1a1a0f; }
+      100% { background-color: #0f0f1a; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="bubble-layer"></div>
+
+  <div id="hero">
+    <div id="main-title" title="Click me!">Hello Clud!</div>
+    <div id="subtitle">The most enthusiastic greeter in the universe</div>
+  </div>
+
+  <div id="message-box">
+    <span id="message-text">Click a button to say hello&nbsp;👋</span>
+  </div>
+
+  <div id="counter-wrap">
+    Clud has been greeted <span id="count">0</span> times this session
+  </div>
+
+  <div id="controls">
+    <button id="btn-hello">Say Hello Clud!</button>
+    <button id="btn-shower">Hello Shower 🚿</button>
+    <button id="btn-party">🎉 Party Mode</button>
+    <button id="btn-reset">Reset</button>
+  </div>
+
+  <div id="ticker-wrap">
+    <div id="ticker">
+      Hello Clud! &nbsp;·&nbsp; Hello Clud! &nbsp;·&nbsp; Hello Clud! &nbsp;·&nbsp; Hello Clud!
+      &nbsp;·&nbsp; Hello Clud! &nbsp;·&nbsp; Hello Clud! &nbsp;·&nbsp; Hello Clud! &nbsp;·&nbsp; Hello Clud!
+      &nbsp;·&nbsp; Hello Clud! &nbsp;·&nbsp; Hello Clud! &nbsp;·&nbsp; Hello Clud! &nbsp;·&nbsp; Hello Clud!
+    </div>
+  </div>
+
+  <script>
+    const COLORS = ['#7c3aed','#ec4899','#06b6d4','#fbbf24','#10b981','#f97316'];
+
+    let greetCount = 0;
+    let partyInterval = null;
+
+    const messageText = document.getElementById('message-text');
+    const countEl     = document.getElementById('count');
+    const bubbleLayer = document.getElementById('bubble-layer');
+    const mainTitle   = document.getElementById('main-title');
+
+    // ── helpers ──────────────────────────────────────────────────────────────
+
+    function rand(a, b) { return Math.random() * (b - a) + a; }
+    function pick(arr)  { return arr[Math.floor(Math.random() * arr.length)]; }
+
+    function setMessage(txt) {
+      messageText.classList.add('fade');
+      setTimeout(() => {
+        messageText.textContent = txt;
+        messageText.classList.remove('fade');
+      }, 200);
+    }
+
+    function bumpCount(n = 1) {
+      greetCount += n;
+      countEl.textContent = greetCount;
+    }
+
+    function launchBubble(text) {
+      const b = document.createElement('div');
+      b.className = 'bubble';
+      const size   = rand(60, 130);
+      const left   = rand(2, 95);
+      const dur    = rand(4, 9);
+      const color  = pick(COLORS);
+      const drift  = `${rand(-60, 60)}px`;
+      const fs     = size < 80 ? '.55rem' : size < 100 ? '.75rem' : '.9rem';
+
+      b.style.cssText = `
+        width:${size}px; height:${size}px; left:${left}%;
+        background:${color}33; border:2px solid ${color};
+        font-size:${fs}; animation-duration:${dur}s;
+        --drift:${drift};
+      `;
+      b.textContent = text;
+      bubbleLayer.appendChild(b);
+      setTimeout(() => b.remove(), dur * 1000 + 200);
+    }
+
+    function spawnBurst(x, y, text, color) {
+      const el = document.createElement('div');
+      el.className = 'burst';
+      el.textContent = text;
+      el.style.left  = x + 'px';
+      el.style.top   = y + 'px';
+      el.style.color = color || pick(COLORS);
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 950);
+    }
+
+    // ── API calls ─────────────────────────────────────────────────────────────
+
+    async function fetchHello() {
+      try {
+        const res  = await fetch('/api/hello');
+        const data = await res.json();
+        return data.message;
+      } catch { return 'Hello Clud!'; }
+    }
+
+    async function fetchShower() {
+      try {
+        const res  = await fetch('/api/shower');
+        const data = await res.json();
+        return data.messages;
+      } catch { return ['Hello Clud!', 'Hello Clud!', 'Hello Clud!']; }
+    }
+
+    // ── actions ───────────────────────────────────────────────────────────────
+
+    async function sayHello(x, y) {
+      const msg = await fetchHello();
+      setMessage(msg);
+      bumpCount();
+      launchBubble(msg);
+      if (x !== undefined) spawnBurst(x, y, msg);
+    }
+
+    async function helloShower() {
+      const msgs = await fetchShower();
+      setMessage(msgs[0]);
+      bumpCount(msgs.length);
+      msgs.forEach((m, i) => {
+        setTimeout(() => launchBubble(m), i * 120);
+      });
+    }
+
+    let isParty = false;
+    function toggleParty() {
+      isParty = !isParty;
+      document.body.classList.toggle('party', isParty);
+      document.getElementById('btn-party').textContent = isParty ? '🛑 Stop Party' : '🎉 Party Mode';
+
+      if (isParty) {
+        partyInterval = setInterval(async () => {
+          const msg = await fetchHello();
+          launchBubble(msg);
+          bumpCount();
+        }, 400);
+      } else {
+        clearInterval(partyInterval);
+        partyInterval = null;
+      }
+    }
+
+    function reset() {
+      if (isParty) toggleParty();
+      greetCount = 0;
+      countEl.textContent = 0;
+      setMessage('Click a button to say hello 👋');
+      [...bubbleLayer.children].forEach(b => b.remove());
+    }
+
+    // ── event listeners ───────────────────────────────────────────────────────
+
+    document.getElementById('btn-hello').addEventListener('click', (e) => sayHello(e.clientX, e.clientY));
+    document.getElementById('btn-shower').addEventListener('click', helloShower);
+    document.getElementById('btn-party').addEventListener('click', toggleParty);
+    document.getElementById('btn-reset').addEventListener('click', reset);
+
+    mainTitle.addEventListener('click', (e) => {
+      spawnBurst(e.clientX, e.clientY, 'Hello Clud!');
+      launchBubble('Hello Clud!');
+      bumpCount();
+    });
+
+    // click anywhere on body for a quick burst
+    document.body.addEventListener('click', (e) => {
+      const tag = e.target.tagName;
+      if (tag === 'BUTTON' || e.target.id === 'main-title') return;
+      spawnBurst(e.clientX, e.clientY, 'Hello Clud!', pick(COLORS));
+    });
+
+    // ── ambient bubbles on load ───────────────────────────────────────────────
+    (function ambientStart() {
+      const msgs = ['Hello Clud!', 'HELLO CLUD!!', 'Hey Clud!', 'Yo Clud!', 'Hi Clud!'];
+      for (let i = 0; i < 6; i++) {
+        setTimeout(() => launchBubble(pick(msgs)), i * 600);
+      }
+    })();
+  </script>
+
+</body>
+</html>
